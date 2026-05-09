@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile Mockup — ADR Handler Profile</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  height:100vh;
+  background:linear-gradient(135deg,#0A4FA8 0%,#0d2b5e 60%,#07193a 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  gap:16px;
+}
+
+/* ══ PHONE SHELL ══════════════════════════════════════════════ */
+.phone{
+  position:relative;width:340px;height:680px;
+  background:#0f0f0f;border-radius:46px;flex-shrink:0;
+  box-shadow:0 0 0 2px #2a2a2a,0 0 0 6px #111,0 44px 88px rgba(0,0,0,.7),
+    inset 0 0 0 1px rgba(255,255,255,.05);
+  overflow:hidden;cursor:grab;
+}
+.phone:active{cursor:grabbing}
+/* Notch */
+.phone::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:120px;height:28px;background:#0f0f0f;border-radius:0 0 18px 18px;z-index:20}
+/* Right buttons */
+.phone::after{content:'';position:absolute;right:-3px;top:120px;
+  width:3px;height:60px;background:#333;border-radius:0 2px 2px 0;box-shadow:0 90px 0 #333}
+/* Left buttons */
+.btn-l{position:absolute;left:-3px;top:100px;width:3px;height:36px;background:#333;
+  border-radius:2px 0 0 2px;box-shadow:0 50px 0 #333,0 100px 0 #333;z-index:5}
+
+/* ══ SCREEN ═══════════════════════════════════════════════════ */
+.screen{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:46px;overflow:hidden;background:#f5f0ec}
+.scroll{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:scroll;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
+.scroll::-webkit-scrollbar{display:none}
+
+/* Scroll indicator */
+.scroll-hint{
+  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+  z-index:25;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:opacity .4s;
+}
+.scroll-hint.hidden{opacity:0}
+.scroll-hint .sh-label{font-size:9px;font-weight:700;color:#fff;letter-spacing:.06em;
+  text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.5);
+  background:rgba(10,79,168,.55);border-radius:999px;padding:3px 10px;backdrop-filter:blur(4px)}
+.scroll-hint .sh-arrow{width:28px;height:28px;border-radius:50%;
+  background:rgba(10,79,168,.65);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  animation:bounce .9s ease-in-out infinite}
+.scroll-hint .sh-arrow svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* ══ STATUS BAR ═══════════════════════════════════════════════ */
+.sb{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 18px 5px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+  font-size:11px;font-weight:800;color:#111}
+.sb .t{font-size:13px}
+
+/* ══ PROFILE HEADER ═══════════════════════════════════════════ */
+.prof-header{background:linear-gradient(180deg,#1a3a6b 0%,#0d2650 100%);
+  padding:36px 16px 16px;display:flex;flex-direction:column;align-items:center}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo-circle{width:40px;height:40px;border-radius:50%;background:#fff;
+  display:flex;align-items:center;justify-content:center;flex:0 0 40px;overflow:hidden}
+.logo-circle svg{width:30px;height:30px}
+.logo-text strong{display:block;font-size:12px;font-weight:800;color:#fff}
+.logo-text span{font-size:10px;color:rgba(255,255,255,.65)}
+.reg-row{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.reg-badge{display:inline-flex;align-items:center;gap:5px;
+  background:rgba(22,199,132,.2);border:1px solid #16C784;
+  border-radius:999px;padding:4px 12px;font-size:11px;font-weight:700;color:#4fffb0}
+.reg-badge::before{content:'●';font-size:7px;color:#16C784}
+.reg-num{font-size:13px;font-weight:800;color:#fff;letter-spacing:.05em}
+
+/* ══ PHOTOS ═══════════════════════════════════════════════════ */
+.dog-photo{width:100%;height:190px;background:linear-gradient(135deg,#c8d8f0,#a0c0e8);
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.dog-photo .em{font-size:90px;line-height:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,.15))}
+.dog-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 60%,rgba(0,0,0,.08))}
+.lbl{background:#fff;padding:10px 16px;font-size:11px;color:#888;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #eee}
+.lbl span{color:#111;font-size:14px;font-weight:800;letter-spacing:0;text-transform:none}
+.handler-photo{width:100%;height:140px;background:linear-gradient(135deg,#e8d5c0,#d4b896);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.handler-photo .em{font-size:68px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.12))}
+
+/* ══ BADGES ═══════════════════════════════════════════════════ */
+.badges{background:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #eee}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;
+  padding:5px 10px;font-size:11px;font-weight:600;border:1px solid transparent}
+.badge.breed{background:#f0f0f0;color:#444;border-color:#ddd}
+.badge.type{background:#e8f4ff;color:#1a5faf;border-color:#b8d8f8}
+.badge.age{background:#fff8e1;color:#7a5a00;border-color:#f5e08a}
+.badge.ok{background:#e8faf2;color:#16a34a;border-color:#86efac}
+.badge svg{width:12px;height:12px;flex:0 0 12px}
+
+/* ══ ICE BUTTON ═══════════════════════════════════════════════ */
+.ice-section{background:#fff;padding:14px 16px;border-bottom:1px solid #eee}
+.ice-btn{
+  width:100%;padding:13px;border-radius:8px;
+  border:2px solid #dc2626;background:transparent;
+  color:#dc2626;font-size:13px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:inherit;letter-spacing:.02em;transition:background .15s;
+  animation:ice-pulse 2s ease-in-out infinite;
+}
+.ice-btn:hover{background:#fef2f2;animation:none}
+@keyframes ice-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}
+  50%{box-shadow:0 0 0 6px rgba(220,38,38,.18)}
+}
+
+/* ══ ICE MODAL OVERLAY ════════════════════════════════════════ */
+.ice-overlay{position:absolute;inset:0;z-index:50;background:rgba(10,10,20,.55);
+  backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;border-radius:46px}
+.ice-overlay.show{opacity:1;pointer-events:all}
+.ice-modal{background:#fff;border-radius:20px 20px 0 0;padding:28px 20px 32px;width:100%;
+  transform:translateY(100%);transition:transform .4s cubic-bezier(.34,1.2,.64,1)}
+.ice-overlay.show .ice-modal{transform:translateY(0)}
+.ice-modal .mi{width:52px;height:52px;border-radius:50%;background:#fef2f2;
+  display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.ice-modal .mi svg{width:26px;height:26px;fill:#dc2626}
+.ice-modal h3{font-size:18px;font-weight:800;color:#dc2626;text-align:center;margin-bottom:8px}
+.ice-modal .sub{font-size:12px;color:#5C6B82;text-align:center;line-height:1.5;margin-bottom:18px}
+.ice-modal ul{list-style:none;margin-bottom:22px}
+.ice-modal ul li{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#2e3a4e;padding:5px 0;line-height:1.4}
+.ice-modal ul li .li{font-size:14px;flex:0 0 18px;margin-top:1px}
+.ice-confirm{width:100%;padding:14px;border-radius:10px;border:none;background:#dc2626;
+  color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;
+  transition:background .15s;margin-bottom:10px}
+.ice-confirm:hover{background:#b91c1c}
+.ice-cancel{width:100%;padding:10px;border:none;background:transparent;
+  color:#5C6B82;font-size:13px;cursor:pointer;font-family:inherit}
+
+/* ══ EMERGENCY INFO ═══════════════════════════════════════════ */
+.ice-info{display:none}
+.ice-info.show{display:block}
+.back-bar{background:#fff;padding:10px 16px;border-bottom:1px solid #eee;
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  position:sticky;top:44px;z-index:10}
+.back-bar svg{width:18px;height:18px;flex:0 0 18px}
+.back-bar span{font-size:13px;font-weight:700;color:#0A4FA8}
+.e-head{display:flex;align-items:center;gap:6px;padding:10px 16px 6px;background:#fff;
+  font-size:9px;font-weight:800;color:#dc2626;letter-spacing:.1em;text-transform:uppercase}
+.e-head svg{width:12px;height:12px;fill:#dc2626}
+.e-lbl{padding:2px 16px 4px;background:#fff;font-size:9px;font-weight:700;color:#aaa;
+  letter-spacing:.08em;text-transform:uppercase}
+.e-phone{display:flex;align-items:center;gap:8px;margin:0 16px 8px;padding:13px 16px;
+  border-radius:8px;background:#dc2626;color:#fff;font-size:14px;font-weight:800;
+  cursor:pointer;border:none;font-family:inherit;width:calc(100% - 32px);
+  transition:background .15s;letter-spacing:.02em}
+.e-phone svg{width:16px;height:16px;fill:#fff;flex:0 0 16px}
+.e-phone:hover{background:#b91c1c}
+.e-divider{height:1px;background:#eee;margin:4px 16px 10px}
+.m-head{display:flex;align-items:center;gap:6px;padding:8px 16px 4px;background:#fff;
+  font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.m-head.med{color:#d97706}.m-head.med svg{fill:#d97706;width:12px;height:12px}
+.m-head.addr{color:#2563eb}.m-head.addr svg{fill:#2563eb;width:12px;height:12px}
+.m-cond{padding:0 16px 8px;background:#fff;font-size:13px;font-weight:700;color:#111}
+.m-note{margin:0 16px 10px;padding:10px 12px;border-radius:8px;font-size:11px;
+  line-height:1.5;display:flex;align-items:flex-start;gap:8px}
+.m-note.y{background:#fefce8;color:#854d0e}.m-note.y svg{fill:#ca8a04}
+.m-note.o{background:#fff7ed;color:#9a3412}.m-note.o svg{fill:#ea580c}
+.m-note svg{width:14px;height:14px;flex:0 0 14px;margin-top:1px}
+.m-addr{padding:0 16px 10px;background:#fff;font-size:13px;color:#111;line-height:1.7}
+
+/* ══ FOOTER ═══════════════════════════════════════════════════ */
+.prof-footer{background:#fff;padding:16px;text-align:center;border-top:1px solid #eee}
+.prof-footer .fi{font-size:10px;color:#aaa;margin-bottom:6px}
+.prof-footer .fi a{color:#0A4FA8;font-weight:600;text-decoration:none}
+.prof-footer .fv{font-size:10px;color:#bbb;margin-bottom:10px}
+.prof-footer .qr{width:44px;height:44px;margin:0 auto;
+  background:repeating-conic-gradient(#000 0% 25%,#fff 0% 50%) 0 0/6px 6px;
+  border:3px solid #fff;box-shadow:0 0 0 2px #000;border-radius:3px}
+
+/* ══ PAGE HINT ════════════════════════════════════════════════ */
+.hint{color:rgba(255,255,255,.5);font-size:12px;text-align:center;max-width:340px;line-height:1.6}
+.hint strong{color:rgba(255,255,255,.75)}
+
+/* ══ MOBILE SCALE ═════════════════════════════════════════════ */
+@media(max-width:767px){
+  .phone{transform:scale(0.85);transform-origin:top center;margin-bottom:-96px}
+  body{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="btn-l"></div>
+
+  <!-- Scroll indicator -->
+  <div class="scroll-hint" id="scrollHint">
+    <div class="sh-label">Scroll</div>
+    <div class="sh-arrow"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+  </div>
+
+  <!-- ICE overlay -->
+  <div class="ice-overlay" id="iceOverlay">
+    <div class="ice-modal">
+      <div class="mi"><svg viewBox="0 0 24 24"><path d="M12 22C6.48 22 2 17.52 2 12S6.48 2 12 2s10 4.48 10 10-4.48 10-10 10zm-1-7h2v2h-2zm0-8h2v6h-2z"/></svg></div>
+      <h3>Emergency Access</h3>
+      <p class="sub">This section contains sensitive information to assist in <strong>genuine emergencies only.</strong></p>
+      <ul>
+        <li><span class="li">🚑</span>First responders and emergency services</li>
+        <li><span class="li">🏥</span>Medical personnel assessing an unresponsive handler</li>
+        <li><span class="li">🏠</span>Helping a lost or non-verbal handler get home safely</li>
+      </ul>
+      <button class="ice-confirm" onclick="unlockIce()">I confirm — show emergency information</button>
+      <button class="ice-cancel" onclick="closeIce()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="scroll" id="scrollArea">
+
+      <!-- Status bar -->
+      <div class="sb"><span class="t">9:41</span><span>📶 🔋</span></div>
+
+      <!-- Profile header -->
+      <div class="prof-header">
+        <div class="logo-row">
+          <div class="logo-circle">
+            <svg viewBox="0 0 60 60" fill="none">
+              <circle cx="30" cy="30" r="28" fill="#0A4FA8"/>
+              <line x1="30" y1="4" x2="30" y2="56" stroke="#fff" stroke-width="3"/>
+              <line x1="4" y1="30" x2="56" y2="30" stroke="#fff" stroke-width="3"/>
+              <line x1="10" y1="10" x2="50" y2="50" stroke="#fff" stroke-width="1.5" opacity=".5"/>
+              <line x1="50" y1="10" x2="10" y2="50" stroke="#fff" stroke-width="1.5" opacity=".5"/>
+              <circle cx="30" cy="30" r="10" fill="#0A4FA8" stroke="#fff" stroke-width="1.5"/>
+              <text x="30" y="34" text-anchor="middle" fill="#fff" font-size="7" font-weight="800" font-family="Arial">ADR</text>
+            </svg>
+          </div>
+          <div class="logo-text">
+            <strong>Assistance Dog Registry UK</strong>
+            <span>Verified Access Card</span>
+          </div>
+        </div>
+        <div class="reg-row">
+          <div class="reg-badge">REGISTERED</div>
+          <div class="reg-num">ADR82149</div>
+        </div>
+      </div>
+
+      <!-- Dog photo -->
+      <div class="dog-photo"><span class="em">🐕</span></div>
+      <div class="lbl">DOG NAME:&nbsp;<span>Max</span></div>
+
+      <!-- Handler photo -->
+      <div class="handler-photo"><span class="em">👩</span></div>
+      <div class="lbl">HANDLER NAME:&nbsp;<span>Sophie Williams</span></div>
+
+      <!-- Badges -->
+      <div class="badges">
+        <span class="badge breed"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM19.5 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM12 5a2 2 0 100-4 2 2 0 000 4zM6.5 14C5.5 14 5 14.8 5 15.5V19a1 1 0 001 1h12a1 1 0 001-1v-3.5c0-.7-.5-1.5-1.5-1.5H6.5z"/></svg>Golden Retriever</span>
+        <span class="badge type"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Assistance Dog</span>
+        <span class="badge age">🕐 3 yrs 2 mo</span>
+        <span class="badge ok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Insured</span>
+      </div>
+
+      <!-- ICE button -->
+      <div class="ice-section" id="iceSectionBtn">
+        <button class="ice-btn" onclick="openIce()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          🔴 ICE Emergency Information
+        </button>
+      </div>
+
+      <!-- Emergency info -->
+      <div class="ice-info" id="iceInfo">
+        <div class="back-bar" onclick="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0A4FA8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Back to profile</span>
+        </div>
+        <div class="e-head"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.58.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.29 21 3 13.71 3 4.5c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.23 1.01L6.6 10.8z"/></svg>EMERGENCY CONTACT</div>
+        <div class="e-lbl">EMERGENCY CONTACT</div>
+        <button class="e-phone" onclick="showCall('+44 7911 234567')"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.58.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.29 21 3 13.71 3 4.5c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.23 1.01L6.6 10.8z"/></svg>+447911234567</button>
+        <div class="e-lbl">HANDLER DIRECT NUMBER</div>
+        <button class="e-phone" onclick="showCall('+44 7700 900842')"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.58.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.29 21 3 13.71 3 4.5c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.23 1.01L6.6 10.8z"/></svg>+447700900842</button>
+        <div class="e-divider"></div>
+        <div class="m-head med"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>MEDICAL INFORMATION</div>
+        <div class="e-lbl">CONDITION</div>
+        <div class="m-cond">Epilepsy; Anxiety Disorder</div>
+        <div class="m-note y"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Provided to assist first responders and medical personnel in an emergency only.</div>
+        <div class="e-divider"></div>
+        <div class="m-head addr"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>HOME ADDRESS</div>
+        <div class="m-addr">14 Maple Street<br>Clifton<br>Bristol, Bristol<br>BS8 1LN</div>
+        <div class="m-note o"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Use this to help return a lost or non-verbal handler home safely.</div>
+        <div class="e-divider"></div>
+      </div>
+
+      <!-- Footer -->
+      <div class="prof-footer">
+        <div class="fi">Data controller: Assistance Dog Registry UK · <a href="#">Privacy Policy</a></div>
+        <div class="fv">Verified 9 May 2026 · assistancedogregistry.co.uk</div>
+        <div class="qr"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<p class="hint"><strong>Drag or scroll</strong> inside the phone · tap <strong>ICE Emergency Information</strong> · confirm to reveal emergency details</p>
+
+<script>
+(function(){
+  var phone = document.getElementById('phone');
+  var sa    = document.getElementById('scrollArea');
+  var hint  = document.getElementById('scrollHint');
+  if(!phone||!sa) return;
+
+  function hideHint(){ if(hint) hint.classList.add('hidden'); }
+
+  // Wheel
+  phone.addEventListener('wheel', function(e){
+    e.stopPropagation(); e.preventDefault();
+    sa.scrollTop += e.deltaY;
+    if(sa.scrollTop > 10) hideHint();
+  }, { passive:false });
+
+  // Click-drag
+  var drag=false, startY=0, startScroll=0;
+  phone.addEventListener('mousedown', function(e){
+    if(e.button!==0) return;
+    drag=true; startY=e.clientY; startScroll=sa.scrollTop; e.preventDefault();
+  });
+  document.addEventListener('mousemove', function(e){
+    if(!drag) return;
+    sa.scrollTop = startScroll + (startY - e.clientY);
+    if(sa.scrollTop > 10) hideHint();
+  });
+  document.addEventListener('mouseup', function(){ drag=false; });
+
+  // Touch
+  var ty=0;
+  phone.addEventListener('touchstart', function(e){ ty=e.touches[0].clientY; }, { passive:true });
+  phone.addEventListener('touchmove', function(e){
+    e.preventDefault();
+    var d=ty-e.touches[0].clientY; ty=e.touches[0].clientY; sa.scrollTop+=d;
+    if(sa.scrollTop > 10) hideHint();
+  }, { passive:false });
+
+  sa.addEventListener('scroll', function(){ if(sa.scrollTop>10) hideHint(); }, { passive:true, once:true });
+})();
+
+function openIce(){ document.getElementById('iceOverlay').classList.add('show'); }
+function closeIce(){ document.getElementById('iceOverlay').classList.remove('show'); }
+function unlockIce(){
+  closeIce();
+  document.getElementById('iceInfo').classList.add('show');
+  document.getElementById('iceSectionBtn').style.display='none';
+  setTimeout(function(){
+    var sa=document.getElementById('scrollArea');
+    var el=document.getElementById('iceInfo');
+    sa.scrollTo({top:el.offsetTop-46,behavior:'smooth'});
+  },200);
+}
+function goBack(){
+  document.getElementById('iceInfo').classList.remove('show');
+  document.getElementById('iceSectionBtn').style.display='';
+  document.getElementById('scrollArea').scrollTo({top:0,behavior:'smooth'});
+}
+function showCall(n){ alert('Calling '+n+'\n(Opens phone dialler on a real device)'); }
+</script>
+</body>
+</html>
